@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Registration</title>
+    <style>
+        body{font-family:Arial,Helvetica,sans-serif;background:#e8f8ff}
+        .wrap{max-width:760px;margin:24px auto;background:#fff;padding:20px;border-radius:10px}
+        .row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+        .field{flex:1 1 260px;display:flex;flex-direction:column}
+        label{font-weight:600;margin-bottom:6px}
+        input,select,textarea{padding:8px;border:1px solid #cfe3ef;border-radius:6px}
+        textarea{min-height:80px}
+        .inline{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+        table{width:100%;border-collapse:collapse;margin-top:8px}
+        th,td{border:1px solid #cfe3ef;padding:8px}
+        .actions{margin-top:14px;display:flex;gap:10px}
+        button{padding:8px 14px;border:0;border-radius:6px;background:#0ea5e9;color:#fff;cursor:pointer}
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h2>Student Registration</h2>
+
+    <!-- PHẢI khớp với servlet -->
+    <form action="registration-form" name="formDangKy" method="GET" onsubmit="packHobbies()">
+        <div class="row">
+            <div class="field">
+                <label for="txtfName">First name</label>
+                <input type="text" id="txtfName" name="txtfName" maxlength="30" required>
+            </div>
+            <div class="field">
+                <label for="txtlName">Last name</label>
+                <input type="text" id="txtlName" name="txtlName" maxlength="30" required>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="field">
+                <label>Date of birth</label>
+                <div class="inline">
+                    <select name="day">
+                        <option value="">Day</option>
+                        <script>for(let d=1; d<=31; d++)document.write(`<option>${d}</option>`)</script>
+                    </select>
+                    <select name="month">
+                        <option value="">Month</option>
+                        <option>Jan</option><option>Feb</option><option>Mar</option><option>Apr</option>
+                        <option>May</option><option>Jun</option><option>Jul</option><option>Aug</option>
+                        <option>Sep</option><option>Oct</option><option>Nov</option><option>Dec</option>
+                    </select>
+                    <select name="year">
+                        <option value="">Year</option>
+                        <script>
+                            const y=new Date().getFullYear();
+                            for(let i=y;i>=1940;i--)document.write(`<option>${i}</option>`)
+                        </script>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="field">
+                <label for="txtEmail">Email</label>
+                <input type="email" id="txtEmail" name="txtEmail" required>
+            </div>
+            <div class="field">
+                <label for="txtMobileNumber">Mobile number</label>
+                <input type="text" id="txtMobileNumber" name="txtMobileNumber" pattern="\d{10}" placeholder="10 digit number" required>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="field">
+                <label>Gender</label>
+                <div class="inline">
+                    <label><input type="radio" name="gender" value="Male" checked> Male</label>
+                    <label><input type="radio" name="gender" value="Female"> Female</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="field" style="flex:1 1 100%">
+                <label for="txtAddress">Address</label>
+                <textarea id="txtAddress" name="txtAddress"></textarea>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="field"><label for="txtCity">City</label><input id="txtCity" name="txtCity" type="text"></div>
+            <div class="field"><label for="txtPinCode">Pin code</label><input id="txtPinCode" name="txtPinCode" type="text" pattern="\d{6}" placeholder="6 digits"></div>
+            <div class="field"><label for="txtState">State</label><input id="txtState" name="txtState" type="text"></div>
+            <div class="field"><label for="txtCountry">Country</label><input id="txtCountry" name="txtCountry" type="text" value="India"></div>
+        </div>
+
+        <!-- Hobbies: checkboxes + hidden 'chkHobbies' (servlet đọc 1 tham số) -->
+        <div class="row">
+            <div class="field" style="flex:1 1 100%">
+                <label>Hobbies</label>
+                <div class="inline" id="hobbyGroup">
+                    <label><input type="checkbox" value="Drawing"> Drawing</label>
+                    <label><input type="checkbox" value="Singing"> Singing</label>
+                    <label><input type="checkbox" value="Dancing"> Dancing</label>
+                    <label><input type="checkbox" value="Sketching"> Sketching</label>
+                    <label><input type="checkbox" value="Others" id="otherHobbyChk"> Others</label>
+                    <input type="text" id="otherHobbyTxt" placeholder="specify">
+                </div>
+                <input type="hidden" name="chkHobbies" id="chkHobbies">
+            </div>
+        </div>
+
+        <!-- Course applies for (servlet: txtCourse) -->
+        <div class="row">
+            <div class="field">
+                <label>Course applies for</label>
+                <div class="inline">
+                    <label><input type="radio" name="txtCourse" value="BCA" checked> BCA</label>
+                    <label><input type="radio" name="txtCourse" value="B.Com"> B.Com</label>
+                    <label><input type="radio" name="txtCourse" value="B.Sc"> B.Sc</label>
+                    <label><input type="radio" name="txtCourse" value="B.A"> B.A</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="submit">Submit</button>
+            <button type="reset">Reset</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function packHobbies(){
+        const boxes = document.querySelectorAll('#hobbyGroup input[type=checkbox]:checked');
+        const other = document.getElementById('otherHobbyTxt').value?.trim();
+        const vals = Array.from(boxes).map(b=>b.value);
+        if(other) vals.push(other);
+        document.getElementById('chkHobbies').value = vals.join(', ');
+    }
+</script>
+</body>
+</html>
